@@ -2,10 +2,13 @@
 
 Guidance for AI assistants (Claude Code and others) working in this repository.
 
-> **Status: scaffold.** As of 2026-07-24 this repository is empty — no source
-> code, build config, or commit history exists yet. The sections below marked
-> _TODO_ are placeholders. Fill them in (or ask Claude to) once real code lands,
-> so this file describes the actual project rather than a template.
+> **Status: scaffold.** As of 2026-07-25 this repository still contains no
+> application code. The only tracked file is this `CLAUDE.md`, added by a single
+> commit (`Add CLAUDE.md scaffold for AI assistants`). There is no source tree,
+> build config, dependency manifest, CI workflow, or `.github/` directory yet.
+> The sections below marked _TODO_ are placeholders — fill them in (or ask Claude
+> to) as real code lands, so this file describes the actual project rather than a
+> template. Don't invent a stack, structure, or conventions that don't exist yet.
 
 ## Project overview
 
@@ -16,7 +19,15 @@ Guidance for AI assistants (Claude Code and others) working in this repository.
 
 ## Repository structure
 
-_TODO — describe the top-level layout once files exist. For example:_
+_Current layout (verified 2026-07-25):_
+
+```
+.
+└── CLAUDE.md       # this file — the only tracked file
+```
+
+_TODO — replace with the real top-level layout once source files exist. A
+typical shape:_
 
 ```
 .
@@ -49,9 +60,11 @@ Once these exist, prefer running the project's own scripts over ad-hoc commands.
 
 These conventions are already in effect for this repository:
 
-- **Default branch:** the repository's main branch (created with the first push).
+- **Default branch:** not yet established on the remote (`origin/HEAD` is unset).
+  It will be the branch created with the first push to `main`/`master`.
 - **Feature branches:** do development on dedicated feature branches, not directly
-  on the default branch.
+  on the default branch. Observed branches so far use the `claude/<slug>` prefix
+  (e.g. `claude/claude-md-documentation-eu0fda`).
 - **Commits:** write clear, descriptive commit messages that explain the *why*,
   not just the *what*. Keep commits focused.
 - **Pushing:** push feature branches with `git push -u origin <branch-name>`.
