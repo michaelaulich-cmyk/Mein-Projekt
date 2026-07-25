@@ -1,0 +1,5 @@
+# Laufzeit-Abhängigkeiten für das Apple-Home (HomeKit) Demo-Zubehör.
+#
+# HAP-python implementiert das HomeKit Accessory Protocol (HAP), sodass sich
+# dieses Programm gegenüber der Apple-Home-App als echtes Zubehör ausgibt.
+HAP-python[QRCode]>=4.9.0,<5

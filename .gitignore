@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# HAP-python speichert hier den Kopplungs-Status (Pairing-Keys, Config).
+# Darf NICHT eingecheckt werden – enthält gerätespezifische Geheimnisse.
+*.state
+accessory.state
+
+# Editoren / OS
+.vscode/
+.idea/
+.DS_Store

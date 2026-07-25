@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apple-home-demo"
+version = "0.1.0"
+description = "Demo-HomeKit-Zubehör zur Anbindung an Apple Home (HAP-python)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "HAP-python[QRCode]>=4.9.0,<5",
+]
+
+[project.scripts]
+apple-home-demo = "apple_home_demo.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
