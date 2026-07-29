@@ -7,18 +7,22 @@
 
 ## Top 10 – meistzugelassene Pkw-Modelle (Jan–Jun 2026)
 
-| Platz | Modell | Neuzulassungen |
-|:-----:|--------|---------------:|
-| 1 | VW Golf | 44.625 |
-| 2 | VW T-Roc | 32.442 |
-| 3 | VW Tiguan | 29.242 |
-| 4 | Opel Corsa | 24.785 |
-| 5 | BMW X1 | 24.564 |
-| 6 | Škoda Octavia | 24.394 |
-| 7 | Mercedes-Benz GLC | 21.369 |
-| 8 | Mini | 21.171 |
-| 9 | Audi A6 | 20.989 |
-| 10 | BMW X3 | 20.949 |
+| Platz | Modell | Neuzulassungen | Listenpreis ab (UVP) |
+|:-----:|--------|---------------:|---------------------:|
+| 1 | VW Golf | 44.625 | 29.395 € |
+| 2 | VW T-Roc | 32.442 | 30.845 € |
+| 3 | VW Tiguan | 29.242 | 36.600 € |
+| 4 | Opel Corsa | 24.785 | 22.890 € |
+| 5 | BMW X1 | 24.564 | 43.900 € |
+| 6 | Škoda Octavia | 24.394 | 29.140 € |
+| 7 | Mercedes-Benz GLC | 21.369 | 59.900 € |
+| 8 | Mini | 21.171 | 28.900 € |
+| 9 | Audi A6 | 20.989 | 55.500 € |
+| 10 | BMW X3 | 20.949 | 59.400 € |
+
+_Preise: Neuwagen-Einstiegspreis (UVP) des jeweiligen Basismodells, Stand 2026
+(recherchiert über Fachmedien); tatsächliche Preise variieren je nach
+Ausstattung, Rabatten und Kaufprämien._
 
 ## Weitere Bestseller (Plätze ~11–14)
 

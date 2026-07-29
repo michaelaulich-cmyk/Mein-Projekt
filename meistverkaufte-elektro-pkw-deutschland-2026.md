@@ -8,18 +8,22 @@
 
 ## Top 10 – meistzugelassene reine Elektro-Pkw (Jan–Jun 2026)
 
-| Platz | Modell | Neuzulassungen |
-|:-----:|--------|---------------:|
-| 1 | Škoda Elroq | 20.139 |
-| 2 | Tesla Model Y | 19.701 |
-| 3 | VW ID.3 | 18.240 |
-| 4 | Škoda Enyaq | 16.484 |
-| 5 | VW ID.7 | 14.658 |
-| 6 | Mercedes-Benz CLA (EQ) | 11.032 |
-| 7 | VW ID.4 / ID.5 | 10.359 |
-| 8 | BMW iX1 | 10.160 |
-| 9 | Audi A6 e-tron | 9.914 |
-| 10 | Tesla Model 3 | 8.896 |
+| Platz | Modell | Neuzulassungen | Listenpreis ab (UVP) |
+|:-----:|--------|---------------:|---------------------:|
+| 1 | Škoda Elroq | 20.139 | 37.390 € |
+| 2 | Tesla Model Y | 19.701 | 39.990 € |
+| 3 | VW ID.3 | 18.240 | 33.995 € |
+| 4 | Škoda Enyaq | 16.484 | 42.990 € |
+| 5 | VW ID.7 | 14.658 | 49.105 € |
+| 6 | Mercedes-Benz CLA (EQ) | 11.032 | 49.421 € |
+| 7 | VW ID.4 / ID.5 | 10.359 | 40.335 € |
+| 8 | BMW iX1 | 10.160 | 49.400 € |
+| 9 | Audi A6 e-tron | 9.914 | 62.800 € |
+| 10 | Tesla Model 3 | 8.896 | 36.990 € |
+
+_Preise: Neuwagen-Einstiegspreis (UVP) des jeweiligen Basismodells, Stand 2026
+(recherchiert über Fachmedien); tatsächliche Preise variieren je nach
+Ausstattung, Rabatten und Kaufprämien._
 
 ## Einordnung und Trends 2026
 
