@@ -1,0 +1,8 @@
+# AL / Business Central build artifacts
+.alpackages/
+.altemplates/
+.alcache/
+.snapshots/
+.output/
+*.app
+rad.json

@@ -1,0 +1,33 @@
+{
+  "id": "b6f9a2c7-1d3e-4a8b-9c2f-7e5d4a1b6c30",
+  "name": "RapidStart Konfigpaket-Auswertung",
+  "publisher": "Mein-Projekt",
+  "version": "1.0.0.0",
+  "brief": "Wertet RapidStart-Konfigurationspakete in Business Central aus.",
+  "description": "Übersichten und Kennzahlen zu RapidStart-Konfigurationspaketen: Anzahl Tabellen, Datensätze, Feldabdeckung und Fehler – als Seiten, Query und wiederverwendbare Auswertungslogik.",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [],
+  "screenshots": [],
+  "platform": "24.0.0.0",
+  "application": "24.0.0.0",
+  "idRanges": [
+    {
+      "from": 50100,
+      "to": 50149
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "13.0",
+  "features": [
+    "NoImplicitWith",
+    "TranslationFile"
+  ]
+}
