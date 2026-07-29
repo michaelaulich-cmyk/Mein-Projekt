@@ -1,0 +1,23 @@
+{
+  "umgebung": "prod",
+  "app": {
+    "name": "Mein-Projekt",
+    "version": "1.3.2",
+    "logLevel": "warn",
+    "featureFlags": {
+      "neuesDashboard": false,
+      "exportPdf": true,
+      "betaSuche": false
+    }
+  },
+  "datenbank": {
+    "host": "db-prod.intern.local",
+    "port": 5432,
+    "poolMaxVerbindungen": 50,
+    "sslAktiv": true
+  },
+  "cache": {
+    "aktiv": true,
+    "ttlSekunden": 600
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "umgebung": "dev",
+  "app": {
+    "name": "Mein-Projekt",
+    "version": "1.4.0",
+    "logLevel": "debug",
+    "featureFlags": {
+      "neuesDashboard": true,
+      "exportPdf": false,
+      "betaSuche": true
+    }
+  },
+  "datenbank": {
+    "host": "db-dev.intern.local",
+    "port": 5432,
+    "poolMaxVerbindungen": 10,
+    "sslAktiv": false
+  },
+  "cache": {
+    "aktiv": true,
+    "ttlSekunden": 60
+  }
+}
