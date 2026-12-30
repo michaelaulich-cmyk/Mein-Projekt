@@ -41,6 +41,12 @@ These conventions are already in effect for this repository:
 - Data lives in `localStorage` under `filamentlager.v1` as `{ spools, log }`.
   Stored and imported data goes through `cleanSpool` / `cleanLog`; a new field
   must be added there. Keep old backups importable.
+- The same file is also published as a claude.ai artifact. There (`ONLINE`) data
+  lives in the artifact's `db` capability, one document per item in `spools` and
+  `log`, and files are saved through the `downloads` capability. Test both modes.
+- iPad previews block form submission and `localStorage`: wire forms with
+  `onSubmit()`, never rely on the `submit` event alone, and avoid CSS that needs
+  a recent Safari (e.g. `light-dark()`).
 - Mutate data through `change(message, fn)`, which saves, renders and offers undo.
 - Escape all user text with `esc()` before putting it into HTML.
 - Keep the app usable offline: no CDN scripts, fonts or other remote assets.

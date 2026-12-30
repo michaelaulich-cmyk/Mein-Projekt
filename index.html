@@ -4,22 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filamentlager</title>
+<meta name="claude:search" content="Verwaltung für 3D-Druck-Filament (filament spool inventory manager). Spulen mit Hersteller, Artikelnummer, Lieferant, Material, Farbe und Restmenge anlegen, Verbrauch in Gramm, Metern oder per Waage buchen, Materialkosten ansehen, Sicherung und CSV exportieren. Kartenansicht mit gezeichneten Spulen in Filamentfarbe.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%230b6b74' stroke-width='9'/%3E%3C/svg%3E">
 <style>
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#e8ecee, #13181b);
-  --surface: light-dark(#fbfcfc, #1c2327);
-  --field: light-dark(#ffffff, #141a1d);
-  --ink: light-dark(#182126, #e4eaec);
-  --muted: light-dark(#55636b, #9babb2);
-  --line: light-dark(#cbd4d8, #344047);
-  --field-line: light-dark(#7f8e95, #66767e);
-  --accent: light-dark(#0b6b74, #6cc7cf);
-  --on-accent: light-dark(#ffffff, #0b2023);
-  --warn: light-dark(#8f4a00, #f2b366);
-  --danger: light-dark(#a8261c, #ff9a8f);
-}
+/* Ohne light-dark(), damit auch ältere iPads die Farben anzeigen */
+:root { color-scheme: light; --bg: #e8ecee; --surface: #fbfcfc; --field: #ffffff; --ink: #182126; --muted: #55636b; --line: #cbd4d8; --field-line: #7f8e95; --accent: #0b6b74; --on-accent: #ffffff; --warn: #8f4a00; --danger: #a8261c; }
+:root[data-theme=dark] { color-scheme: dark; --bg: #13181b; --surface: #1c2327; --field: #141a1d; --ink: #e4eaec; --muted: #9babb2; --line: #344047; --field-line: #66767e; --accent: #6cc7cf; --on-accent: #0b2023; --warn: #f2b366; --danger: #ff9a8f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; --bg: #13181b; --surface: #1c2327; --field: #141a1d; --ink: #e4eaec; --muted: #9babb2; --line: #344047; --field-line: #66767e; --accent: #6cc7cf; --on-accent: #0b2023; --warn: #f2b366; --danger: #ff9a8f; } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
@@ -33,6 +24,7 @@ button { cursor: pointer; }
 
 .btn { min-height: 40px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--surface); font-weight: 600; white-space: nowrap; }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn.primary:hover { filter: brightness(1.1); }
 .btn.text { border-color: transparent; background: none; }
@@ -189,7 +181,7 @@ input[type=color] { padding: 3px; }
         <button type="button" class="btn text" id="btnCopy">Duplizieren</button>
       </div>
       <button type="button" class="btn" data-close>Abbrechen</button>
-      <button class="btn primary">Speichern</button>
+      <button type="button" class="btn primary" data-submit>Speichern</button>
     </div>
   </form>
   <datalist id="brands"></datalist><datalist id="materials"></datalist><datalist id="locations"></datalist><datalist id="suppliers"></datalist>
@@ -212,14 +204,14 @@ input[type=color] { padding: 3px; }
     <p id="preview" aria-live="polite"></p>
     <div class="foot">
       <button type="button" class="btn" data-close>Abbrechen</button>
-      <button class="btn primary">Verbrauch buchen</button>
+      <button type="button" class="btn primary" data-submit>Verbrauch buchen</button>
     </div>
   </form>
 </dialog>
 
 <dialog id="dlgData" class="small" aria-labelledby="dataTitle">
   <h2 id="dataTitle">Daten sichern</h2>
-  <p style="margin:10px 0 18px">Alle Daten liegen nur in diesem Browser. Werden die Browserdaten gelöscht, sind sie weg. Lade deshalb ab und zu eine Sicherung herunter.</p>
+  <p id="dataText" style="margin:10px 0 18px">Alle Daten liegen nur in diesem Browser. Werden die Browserdaten gelöscht, sind sie weg. Lade deshalb ab und zu eine Sicherung herunter.</p>
   <div class="actions">
     <button class="btn primary" id="btnExport">Sicherung herunterladen</button>
     <button class="btn" id="btnImport">Sicherung einspielen</button>
@@ -277,8 +269,9 @@ const gramPerMeter = s => Math.PI * (s.diameter / 2) ** 2 * density(s);
 
 /* ---------- Daten ---------- */
 const numOrNull = v => { if (v === '' || v == null) return null; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
+const cleanId = v => String(v || uid()).replace(/[^\w-]/g, '_').slice(0, 100); // auch als Pfad im Online-Speicher gültig
 function cleanSpool(o) {
-  const s = { id: String(o.id || uid()), created: Number(o.created) || Date.now() };
+  const s = { id: cleanId(o.id), created: Number(o.created) || Date.now() };
   for (const k of NUMS) s[k] = numOrNull(o[k]);
   for (const k of TEXTS) s[k] = String(o[k] ?? '').trim();
   s.color = /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#808080';
@@ -289,7 +282,7 @@ function cleanSpool(o) {
 }
 function cleanLog(o) {
   const grams = numOrNull(o.grams) ?? 0;
-  return { id: String(o.id || uid()), spoolId: String(o.spoolId ?? ''), name: String(o.name ?? ''), color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#808080',
+  return { id: cleanId(o.id), spoolId: cleanId(o.spoolId), name: String(o.name ?? ''), color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#808080',
     date: String(o.date ?? ''), title: String(o.title ?? ''), grams, taken: numOrNull(o.taken) ?? grams, cost: numOrNull(o.cost) };
 }
 function parse(text) {
@@ -297,7 +290,7 @@ function parse(text) {
   if (!d || !Array.isArray(d.spools) || !Array.isArray(d.log)) throw new Error('Format');
   return { spools: d.spools.map(cleanSpool), log: d.log.map(cleanLog) };
 }
-let db = { spools: [], log: [] }, material = '', editing = null, using = null, pending = null, toastTimer;
+let db = { spools: [], log: [] }, material = '', editing = null, using = null, pending = null, toastTimer, ready = true;
 
 function storageError(msg) { $('storageError').textContent = msg; $('storageError').hidden = !msg; }
 function load() {
@@ -312,16 +305,86 @@ function load() {
     storageError('Die gespeicherten Daten sind nicht lesbar. Bitte spiele deine letzte Sicherung ein.');
   }
 }
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(db)); storageError(''); }
-  catch { storageError('Speichern fehlgeschlagen. Lade jetzt unter „Daten sichern“ eine Sicherung herunter.'); }
+function save(before) {
+  if (ONLINE) saveOnline(before);
+  else {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); storageError(''); }
+    catch { storageError('Hier kann nicht dauerhaft gespeichert werden, Änderungen gehen beim Schließen verloren. Lade unter „Daten sichern“ eine Sicherung herunter oder nutze die Online-Version.'); }
+  }
   render();
+}
+const clone = x => JSON.parse(JSON.stringify(x));
+/** Unterschiede zweier Stände als Liste { list, id, old, now }. */
+function diff(a, b) {
+  const out = [];
+  for (const list of ['spools', 'log']) {
+    const old = new Map(a[list].map(x => [x.id, x])), now = new Map(b[list].map(x => [x.id, x]));
+    for (const id of new Set([...old.keys(), ...now.keys()]))
+      if (JSON.stringify(old.get(id)) !== JSON.stringify(now.get(id))) out.push({ list, id, old: old.get(id), now: now.get(id) });
+  }
+  return out;
 }
 /** Führt eine Änderung aus und bietet an, sie rückgängig zu machen. */
 function change(message, fn) {
-  const before = JSON.stringify(db);
-  fn(); save();
-  toast(message, () => { db = JSON.parse(before); save(); });
+  if (!ready) return toast('Der Bestand wird noch geladen.');
+  const before = clone(db);
+  fn(); save(before);
+  const edits = clone(diff(before, db));
+  toast(message, () => {
+    const current = clone(db);
+    for (const { list, id, old } of edits) { // nur diese Änderung zurücknehmen, nicht die anderer Geräte
+      const i = db[list].findIndex(x => x.id === id);
+      if (old && i >= 0) db[list][i] = old; else if (old) db[list].push(old); else if (i >= 0) db[list].splice(i, 1);
+    }
+    save(current);
+  });
+}
+
+/* ---------- Online-Speicher (nur in der Version auf claude.ai) ---------- */
+const ONLINE = typeof window.claude?.use === 'function';
+let cloud = null, downloads = null, queue = Promise.resolve(), writing = 0;
+const latest = {};
+function takeOnline() {
+  if (writing || !latest.spools || !latest.log) return;
+  db = { spools: latest.spools.map(cleanSpool), log: latest.log.map(cleanLog) };
+  render();
+}
+async function startOnline() {
+  ready = false; render();
+  $('dataText').textContent = 'Deine Daten werden online in deinem Claude-Konto gespeichert und sind auf allen Geräten gleich. Eine eigene Sicherung schützt vor versehentlichem Löschen.';
+  claude.use('downloads').then(d => downloads = d, () => {});
+  const late = setTimeout(() => storageError('Der Online-Speicher antwortet nicht. Prüfe die Internetverbindung und ob du bei Claude angemeldet bist.'), 10000);
+  const fail = () => { clearTimeout(late); ready = false; render(); storageError('Der Online-Speicher ist nicht erreichbar. Melde dich bei Claude an und lade die Seite neu.'); };
+  try { cloud = await claude.use('db'); } catch {}
+  if (!cloud) return fail();
+  const confirmed = {};
+  for (const list of ['spools', 'log']) cloud.collection(list).onSnapshot(snap => {
+    latest[list] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    if (!snap.metadata.fromCache) confirmed[list] = true;
+    if (!ready && confirmed.spools && confirmed.log) { ready = true; clearTimeout(late); storageError(''); }
+    if (ready) takeOnline();
+  }, fail);
+}
+function saveOnline(before) {
+  const edits = clone(diff(before, db));
+  writing++;
+  queue = queue.then(async () => {
+    try {
+      for (const { list, id, now } of edits) {
+        const ref = cloud.doc(`${list}/${id}`), write = () => now ? ref.set(now) : ref.delete();
+        try { await write(); }
+        catch (e) {
+          if (e?.code !== 'unavailable' && e?.code !== 'resource_exhausted') throw e;
+          await new Promise(r => setTimeout(r, 1000 + Math.random() * 1000));
+          await write();
+        }
+      }
+      storageError('');
+    } catch (e) {
+      storageError(e?.code === 'quota_exceeded' ? 'Der Online-Speicher ist voll. Die letzte Änderung wurde nicht gespeichert.' : 'Die letzte Änderung wurde nicht gespeichert. Prüfe die Internetverbindung und versuche es noch einmal.');
+    }
+    writing--; takeOnline();
+  });
 }
 function toast(message, undo) {
   clearTimeout(toastTimer);
@@ -364,6 +427,12 @@ const SORT = {
   restAsc: (a, b) => a.rest - b.rest, restDesc: (a, b) => b.rest - a.rest, new: (a, b) => b.created - a.created
 };
 function render() {
+  $('btnNew').disabled = $('btnData').disabled = !ready;
+  if (!ready) {
+    $('summary').textContent = ''; $('controls').hidden = true; $('grid').innerHTML = $('viewLog').innerHTML = '';
+    $('empty').hidden = false; $('empty').innerHTML = '<h2>Bestand wird geladen</h2>';
+    return;
+  }
   const all = db.spools, active = all.filter(s => s.rest > 0), low = active.filter(isLow).length;
   const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
   $('summary').innerHTML = all.length
@@ -412,6 +481,13 @@ function showTab(log) {
 
 /* ---------- Spule anlegen und bearbeiten ---------- */
 const FS = $('formSpool'), FU = $('formUse');
+/** Ohne submit-Ereignis: Vorschauen auf dem iPad sperren das Absenden von Formularen. */
+function onSubmit(form, fn) {
+  const go = () => { if (form.reportValidity()) fn(); };
+  form.addEventListener('submit', e => { e.preventDefault(); go(); });
+  form.querySelector('[data-submit]').addEventListener('click', go);
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT') { e.preventDefault(); go(); } });
+}
 let restTouched = false, tempTouched = false;
 function openSpool(s, copy) {
   editing = s && !copy ? s.id : null;
@@ -437,8 +513,7 @@ FS.addEventListener('input', e => {
   }
   f.rest.setCustomValidity(Number(f.rest.value) > Number(f.net.value) ? 'Der Rest kann nicht größer sein als die Füllmenge.' : '');
 });
-FS.addEventListener('submit', e => {
-  e.preventDefault();
+onSubmit(FS, () => {
   const old = db.spools.find(s => s.id === editing);
   const s = cleanSpool({ ...Object.fromEntries(new FormData(FS)), id: old?.id, created: old?.created });
   const known = [...Object.keys(MATERIALS), ...db.spools.map(x => x.material)].find(m => m.toLowerCase() === s.material.toLowerCase());
@@ -487,8 +562,7 @@ function updateUse() {
   $('preview').textContent = text;
 }
 FU.addEventListener('input', updateUse);
-FU.addEventListener('submit', e => {
-  e.preventDefault();
+onSubmit(FU, () => {
   const grams = usedGrams(), f = FU.elements;
   const s = db.spools.find(x => x.id === using.id);
   $('dlgUse').close();
@@ -508,10 +582,16 @@ function storno(id) {
 }
 
 /* ---------- Sicherung ---------- */
-function download(name, type, text) {
+async function download(name, type, text) {
+  if (ONLINE) {
+    if (!downloads) return toast('Herunterladen ist hier nicht möglich.');
+    try { await downloads.save({ filename: name, data: text }); }
+    catch (e) { if (e?.code !== 'declined') toast('Die Datei konnte nicht gespeichert werden.'); }
+    return;
+  }
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type }));
   a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari fragt erst nach
 }
 $('btnExport').onclick = () => download(`filamentlager-${today()}.json`, 'application/json', JSON.stringify(db, null, 2));
 $('btnCsv').onclick = () => {
@@ -573,9 +653,9 @@ document.querySelector('nav').addEventListener('keydown', e => {
   const log = $('viewLog').hidden; showTab(log); $(log ? 'tabLog' : 'tabSpools').focus();
 });
 for (const id of ['q', 'status', 'sort']) $(id).addEventListener('input', render);
-window.addEventListener('storage', e => { if (e.key === KEY) { $('toast').hidden = true; load(); render(); } }); // zweiter Tab
+window.addEventListener('storage', e => { if (!ONLINE && e.key === KEY) { $('toast').hidden = true; load(); render(); } }); // zweiter Tab
 
-load(); render();
+if (ONLINE) startOnline(); else { load(); render(); }
 </script>
 </body>
 </html>
