@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filamentlager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%230b6b74' stroke-width='9'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e8ecee, #13181b);
+  --surface: light-dark(#fbfcfc, #1c2327);
+  --field: light-dark(#ffffff, #141a1d);
+  --ink: light-dark(#182126, #e4eaec);
+  --muted: light-dark(#55636b, #9babb2);
+  --line: light-dark(#cbd4d8, #344047);
+  --field-line: light-dark(#7f8e95, #66767e);
+  --accent: light-dark(#0b6b74, #6cc7cf);
+  --on-accent: light-dark(#ffffff, #0b2023);
+  --warn: light-dark(#8f4a00, #f2b366);
+  --danger: light-dark(#a8261c, #ff9a8f);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 24px 96px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.02em; }
+h2 { font-size: 1.25rem; line-height: 1.2; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn { min-height: 40px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 6px; background: var(--surface); font-weight: 600; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.text { border-color: transparent; background: none; }
+.btn.danger { color: var(--danger); }
+
+header { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+#summary { color: var(--muted); margin-top: 6px; }
+#summary b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+nav { display: flex; gap: 24px; margin: 24px 0 20px; border-bottom: 1px solid var(--line); }
+nav button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 0; margin-bottom: -1px; font-weight: 600; color: var(--muted); }
+nav button[aria-selected=true] { color: var(--ink); border-color: var(--accent); }
+
+input, select, textarea { width: 100%; min-height: 40px; padding: 7px 10px; background: var(--field); border: 1px solid var(--field-line); border-radius: 6px; }
+.tools { display: grid; grid-template-columns: minmax(200px, 1fr) 190px 210px; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+.chip { min-height: 36px; padding: 0 12px; background: none; border: 1px solid var(--line); border-radius: 6px; font-variant-numeric: tabular-nums; }
+.chip span { color: var(--muted); margin-left: 6px; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip[aria-pressed=true] span { color: inherit; }
+
+#grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 16px; }
+.card { background: var(--surface); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.top { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; }
+.spool { width: 104px; height: 104px; display: block; }
+.spool .flange { fill: var(--bg); stroke: var(--field-line); }
+.spool .hub { fill: var(--surface); stroke: var(--field-line); }
+.card h2 { overflow-wrap: anywhere; }
+.sub { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+.rest { font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 6px; line-height: 1.2; }
+.rest small { font-size: .875rem; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.low { color: var(--warn); font-weight: 600; font-size: .9rem; }
+dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; font-size: .9rem; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.card footer { display: flex; gap: 8px; margin-top: auto; }
+.card footer .btn:first-child { flex: 1; }
+
+.empty { background: var(--surface); border-radius: 10px; padding: 48px 24px; text-align: center; }
+.empty p { color: var(--muted); margin: 8px auto 20px; max-width: 48ch; }
+.empty .actions { justify-content: center; }
+
+.tablewrap { overflow-x: auto; background: var(--surface); border-radius: 10px; margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: .875rem; color: var(--muted); font-weight: 600; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--field-line); margin-right: 8px; vertical-align: -1px; }
+
+dialog { width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+dialog::backdrop { background: rgb(8 14 17 / .55); }
+dialog.small { width: min(460px, calc(100vw - 24px)); }
+.fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px; margin: 18px 0; }
+.fields > label { grid-column: span 2; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; font-size: .9rem; font-weight: 600; }
+.fields > .w3 { grid-column: span 3; } .fields > .w6 { grid-column: 1 / -1; }
+.fields h3 { grid-column: 1 / -1; font-size: 1rem; border-top: 1px solid var(--line); padding-top: 14px; }
+label input, label select, label textarea { font-weight: 400; }
+input[type=color] { padding: 3px; }
+.foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.foot .left { margin-right: auto; display: flex; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--field-line); border-radius: 6px; margin: 18px 0 0; padding: 0; overflow: hidden; }
+.seg label { text-align: center; padding: 8px 4px; cursor: pointer; font-weight: 600; }
+.seg input { position: absolute; opacity: 0; width: 1px; min-height: 0; height: 1px; }
+.seg label:has(:checked) { background: var(--accent); color: var(--on-accent); }
+.seg label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -4px; outline-color: currentColor; }
+#preview { min-height: 3em; margin-bottom: 16px; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); display: flex; gap: 16px; align-items: center; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; }
+#toast button { background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 32px; }
+#storageError { background: var(--surface); color: var(--danger); font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 16px 96px; }
+  .tools { grid-template-columns: 1fr 1fr; } .tools > :first-child { grid-column: 1 / -1; }
+  .fields > label { grid-column: span 3; } .fields > .w6 { grid-column: 1 / -1; }
+  dialog { padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p id="storageError" role="alert" hidden></p>
+  <header>
+    <div><h1>Filamentlager</h1><p id="summary"></p></div>
+    <div class="actions">
+      <button class="btn" id="btnData">Daten sichern</button>
+      <button class="btn primary" id="btnNew">Spule anlegen</button>
+    </div>
+  </header>
+
+  <nav role="tablist" aria-label="Ansicht">
+    <button role="tab" id="tabSpools" aria-controls="viewSpools" aria-selected="true">Spulen</button>
+    <button role="tab" id="tabLog" aria-controls="viewLog" aria-selected="false">Verbrauch</button>
+  </nav>
+
+  <main>
+    <section id="viewSpools" role="tabpanel" aria-labelledby="tabSpools">
+      <div id="controls">
+        <div class="tools">
+          <input type="search" id="q" placeholder="Farbe, Hersteller, Lagerort suchen" aria-label="Spulen durchsuchen">
+          <select id="status" aria-label="Nach Bestand filtern">
+            <option value="active">Alle mit Bestand</option>
+            <option value="low">Nur knappe</option>
+            <option value="empty">Nur leere</option>
+            <option value="all">Alle Spulen</option>
+          </select>
+          <select id="sort" aria-label="Sortierung">
+            <option value="material">Nach Material</option>
+            <option value="restAsc">Wenig Rest zuerst</option>
+            <option value="restDesc">Viel Rest zuerst</option>
+            <option value="brand">Nach Hersteller</option>
+            <option value="new">Neueste zuerst</option>
+          </select>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="Nach Material filtern"></div>
+      </div>
+      <div id="grid"></div>
+      <div id="empty" class="empty" hidden></div>
+    </section>
+    <section id="viewLog" role="tabpanel" aria-labelledby="tabLog" hidden></section>
+  </main>
+</div>
+
+<dialog id="dlgSpool" aria-labelledby="spoolTitle">
+  <form id="formSpool">
+    <h2 id="spoolTitle"></h2>
+    <div class="fields">
+      <label class="w3">Hersteller <input name="brand" required list="brands" autocomplete="off"></label>
+      <label class="w3">Material <input name="material" required list="materials" autocomplete="off"></label>
+      <label class="w3">Farbname <input name="colorName" required autocomplete="off"></label>
+      <label class="w3">Farbton <input name="color" type="color"></label>
+      <h3>Gewicht und Preis</h3>
+      <label>Füllmenge neu (g) <input name="net" type="number" min="1" step="any" required></label>
+      <label>Aktueller Rest (g) <input name="rest" type="number" min="0" step="any" required></label>
+      <label>Leere Spule (g) <input name="tare" type="number" min="0" step="any"></label>
+      <label>Preis (€) <input name="price" type="number" min="0" step="0.01"></label>
+      <label>Warnen unter (g) <input name="min" type="number" min="0" step="any"></label>
+      <label>Durchmesser <select name="diameter"><option value="1.75">1,75 mm</option><option value="2.85">2,85 mm</option></select></label>
+      <h3>Druck und Lagerung</h3>
+      <label>Düse (°C) <input name="nozzle" type="number" min="0" max="600"></label>
+      <label>Druckbett (°C) <input name="bed" type="number" min="0" max="300"></label>
+      <label>Lagerort <input name="location" list="locations" autocomplete="off"></label>
+      <label class="w3">Gekauft am <input name="bought" type="date"></label>
+      <label class="w3">Zuletzt getrocknet <input name="dried" type="date"></label>
+      <label class="w6">Notizen <textarea name="notes" rows="2"></textarea></label>
+    </div>
+    <div class="foot">
+      <div class="left" id="editOnly">
+        <button type="button" class="btn text danger" id="btnDelete">Löschen</button>
+        <button type="button" class="btn text" id="btnCopy">Duplizieren</button>
+      </div>
+      <button type="button" class="btn" data-close>Abbrechen</button>
+      <button class="btn primary">Speichern</button>
+    </div>
+  </form>
+  <datalist id="brands"></datalist><datalist id="materials"></datalist><datalist id="locations"></datalist>
+</dialog>
+
+<dialog id="dlgUse" class="small" aria-labelledby="useTitle">
+  <form id="formUse">
+    <h2 id="useTitle">Verbrauch buchen</h2>
+    <p class="sub" id="useSub"></p>
+    <fieldset class="seg" aria-label="Eingabeart">
+      <label><input type="radio" name="mode" value="g" checked>Gramm</label>
+      <label><input type="radio" name="mode" value="m">Meter</label>
+      <label><input type="radio" name="mode" value="w">Wiegen</label>
+    </fieldset>
+    <div class="fields">
+      <label class="w3"><span id="amountLabel"></span><input name="amount" type="number" min="0" step="any" required></label>
+      <label class="w3">Datum <input name="date" type="date" required></label>
+      <label class="w6">Druckteil (optional) <input name="title" autocomplete="off"></label>
+    </div>
+    <p id="preview" aria-live="polite"></p>
+    <div class="foot">
+      <button type="button" class="btn" data-close>Abbrechen</button>
+      <button class="btn primary">Verbrauch buchen</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgData" class="small" aria-labelledby="dataTitle">
+  <h2 id="dataTitle">Daten sichern</h2>
+  <p style="margin:10px 0 18px">Alle Daten liegen nur in diesem Browser. Werden die Browserdaten gelöscht, sind sie weg. Lade deshalb ab und zu eine Sicherung herunter.</p>
+  <div class="actions">
+    <button class="btn primary" id="btnExport">Sicherung herunterladen</button>
+    <button class="btn" id="btnImport">Sicherung einspielen</button>
+    <button class="btn" id="btnCsv">Tabelle für Excel (CSV)</button>
+  </div>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <div class="foot" style="margin-top:20px"><button class="btn text" data-close>Schließen</button></div>
+</dialog>
+
+<dialog id="dlgImport" class="small" aria-labelledby="importTitle">
+  <h2 id="importTitle">Sicherung einspielen</h2>
+  <p id="importText" style="margin:10px 0 18px"></p>
+  <div class="foot">
+    <button class="btn text" data-close>Abbrechen</button>
+    <button class="btn danger" id="btnReplace">Bestand ersetzen</button>
+    <button class="btn primary" id="btnMerge">Zusammenführen</button>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>Rückgängig</button></div>
+
+<script>
+'use strict';
+const KEY = 'filamentlager.v1';
+// Dichte in g/cm³, Düse und Bett in °C (übliche Richtwerte)
+const MATERIALS = {
+  'PLA': [1.24, 210, 60], 'PLA+': [1.24, 215, 60], 'PETG': [1.27, 240, 80], 'ABS': [1.04, 245, 100],
+  'ASA': [1.07, 250, 100], 'TPU': [1.21, 225, 45], 'PA': [1.14, 260, 90], 'PA-CF': [1.17, 280, 100],
+  'PC': [1.20, 270, 110], 'PVA': [1.23, 200, 55], 'HIPS': [1.04, 235, 95]
+};
+const NUMS = ['net', 'rest', 'tare', 'price', 'min', 'diameter', 'nozzle', 'bed'];
+const TEXTS = ['brand', 'material', 'colorName', 'location', 'notes', 'bought', 'dried'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const round = n => Math.round(n * 100) / 100;
+const nf = (n, d = 0) => n.toLocaleString('de-DE', { maximumFractionDigits: d });
+const gram = n => nf(n, n < 10 ? 1 : 0) + ' g';
+const weight = n => n >= 1000 ? (n / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' kg' : gram(n);
+const euro = n => n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const day = s => /^\d{4}-\d\d-\d\d$/.test(s) ? s.split('-').reverse().join('.') : '';
+const count = (n, one, many) => `${nf(n)} ${n === 1 ? one : many}`;
+const label = s => `${s.brand} ${s.material} ${s.colorName}`;
+const costOf = (s, g) => s.price != null ? s.price / s.net * g : null;
+const isLow = s => s.rest > 0 && s.min != null && s.rest < s.min;
+const density = s => {
+  const m = s.material.toUpperCase();
+  if (MATERIALS[m]) return MATERIALS[m][0];
+  const base = Object.keys(MATERIALS).sort((a, b) => b.length - a.length).find(k => m.startsWith(k));
+  return MATERIALS[base || 'PLA'][0];
+};
+const gramPerMeter = s => Math.PI * (s.diameter / 2) ** 2 * density(s);
+
+/* ---------- Daten ---------- */
+const numOrNull = v => { if (v === '' || v == null) return null; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : null; };
+function cleanSpool(o) {
+  const s = { id: String(o.id || uid()), created: Number(o.created) || Date.now() };
+  for (const k of NUMS) s[k] = numOrNull(o[k]);
+  for (const k of TEXTS) s[k] = String(o[k] ?? '').trim();
+  s.color = /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#808080';
+  s.net = s.net || 1000;
+  s.rest = Math.min(s.rest ?? s.net, s.net);
+  s.diameter = s.diameter || 1.75;
+  return s;
+}
+function cleanLog(o) {
+  const grams = numOrNull(o.grams) ?? 0;
+  return { id: String(o.id || uid()), spoolId: String(o.spoolId ?? ''), name: String(o.name ?? ''), color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#808080',
+    date: String(o.date ?? ''), title: String(o.title ?? ''), grams, taken: numOrNull(o.taken) ?? grams, cost: numOrNull(o.cost) };
+}
+function parse(text) {
+  const d = JSON.parse(text);
+  if (!d || !Array.isArray(d.spools) || !Array.isArray(d.log)) throw new Error('Format');
+  return { spools: d.spools.map(cleanSpool), log: d.log.map(cleanLog) };
+}
+let db = { spools: [], log: [] }, material = '', editing = null, using = null, pending = null, toastTimer;
+
+function storageError(msg) { $('storageError').textContent = msg; $('storageError').hidden = !msg; }
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); }
+  catch { return storageError('Dieser Browser erlaubt kein Speichern. Änderungen gehen beim Schließen verloren.'); }
+  if (!raw) { db = { spools: [], log: [] }; return; }
+  try { db = parse(raw); }
+  catch {
+    // Unlesbare Daten aufheben, bevor die nächste Änderung sie überschreibt
+    try { localStorage.setItem(KEY + '.defekt', raw); } catch {}
+    storageError('Die gespeicherten Daten sind nicht lesbar. Bitte spiele deine letzte Sicherung ein.');
+  }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); storageError(''); }
+  catch { storageError('Speichern fehlgeschlagen. Lade jetzt unter „Daten sichern“ eine Sicherung herunter.'); }
+  render();
+}
+/** Führt eine Änderung aus und bietet an, sie rückgängig zu machen. */
+function change(message, fn) {
+  const before = JSON.stringify(db);
+  fn(); save();
+  toast(message, () => { db = JSON.parse(before); save(); });
+}
+function toast(message, undo) {
+  clearTimeout(toastTimer);
+  const t = $('toast'), b = t.querySelector('button');
+  t.querySelector('span').textContent = message;
+  b.hidden = !undo;
+  b.onclick = () => { t.hidden = true; undo(); };
+  t.hidden = false;
+  toastTimer = setTimeout(() => t.hidden = true, 7000);
+}
+
+/* ---------- Anzeige ---------- */
+function spoolSvg(s) {
+  const p = Math.max(0, Math.min(1, s.rest / s.net)), hub = 15, full = 44;
+  const r = Math.sqrt(hub ** 2 + p * (full ** 2 - hub ** 2)); // Wickelfläche entspricht der Restmenge
+  let rings = '';
+  for (let x = hub + 4; x < r - 1; x += 4) rings += `<circle cx="50" cy="50" r="${x}" fill="none" stroke="#000" stroke-opacity=".16"/>`;
+  return `<svg class="spool" viewBox="0 0 100 100" aria-hidden="true"><circle class="flange" cx="50" cy="50" r="48.5"/>
+    ${p ? `<circle cx="50" cy="50" r="${r.toFixed(1)}" fill="${s.color}" stroke="#7f8e95" stroke-width=".8"/>` : ''}${rings}<circle class="hub" cx="50" cy="50" r="${hub}"/></svg>`;
+}
+function card(s) {
+  const rows = [
+    ['Temperatur', [s.nozzle != null && `Düse ${s.nozzle} °C`, s.bed != null && `Bett ${s.bed} °C`].filter(Boolean).join(', ')],
+    ['Lagerort', s.location], ['Restwert', s.price != null ? euro(costOf(s, s.rest)) : ''],
+    ['Getrocknet', day(s.dried)], ['Notiz', s.notes]
+  ].filter(r => r[1]);
+  return `<article class="card"><div class="top">${spoolSvg(s)}<div>
+      <h2>${esc(s.colorName)}</h2><p class="sub">${esc(s.brand)}, ${esc(s.material)}${s.diameter !== 1.75 ? `, ${nf(s.diameter, 2)} mm` : ''}</p>
+      <p class="rest">${gram(s.rest)} <small>von ${gram(s.net)}</small></p>
+      ${s.rest <= 0 ? '<p class="low">Leer</p>' : isLow(s) ? '<p class="low">Wird knapp</p>' : `<p class="sub">etwa ${nf(s.rest / gramPerMeter(s))} m</p>`}
+    </div></div>
+    ${rows.length ? `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
+    <footer><button class="btn" data-use="${esc(s.id)}" aria-label="Verbrauch buchen: ${esc(label(s))}">Verbrauch buchen</button>
+    <button class="btn" data-edit="${esc(s.id)}" aria-label="Bearbeiten: ${esc(label(s))}">Bearbeiten</button></footer></article>`;
+}
+const cmp = (a, b) => a.localeCompare(b, 'de', { sensitivity: 'base' });
+const SORT = {
+  material: (a, b) => cmp(a.material, b.material) || cmp(a.colorName, b.colorName),
+  brand: (a, b) => cmp(a.brand, b.brand) || cmp(a.material, b.material),
+  restAsc: (a, b) => a.rest - b.rest, restDesc: (a, b) => b.rest - a.rest, new: (a, b) => b.created - a.created
+};
+function render() {
+  const all = db.spools, active = all.filter(s => s.rest > 0), low = active.filter(isLow).length;
+  const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
+  $('summary').innerHTML = all.length
+    ? `<b>${count(active.length, 'Spule', 'Spulen')}</b> mit <b>${weight(sum(active, s => s.rest))}</b> im Wert von <b>${euro(sum(active, s => costOf(s, s.rest) ?? 0))}</b>${low ? `, <span class="low">${low} ${low === 1 ? 'wird' : 'werden'} knapp</span>` : ''}`
+    : 'Behalte Bestand, Verbrauch und Kosten im Blick.';
+
+  const status = $('status').value, words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const pool = all.filter(s => status === 'all' || (status === 'active' ? s.rest > 0 : status === 'low' ? isLow(s) : s.rest <= 0));
+  const totals = new Map();
+  for (const s of pool) totals.set(s.material, (totals.get(s.material) || 0) + s.rest);
+  if (material && !totals.has(material)) material = '';
+  $('chips').innerHTML = totals.size ? [['', sum(pool, s => s.rest)], ...[...totals].sort((a, b) => cmp(a[0], b[0]))]
+    .map(([m, g]) => `<button class="chip" data-mat="${esc(m)}" aria-pressed="${m === material}">${esc(m || 'Alle')}<span>${weight(g)}</span></button>`).join('') : '';
+
+  const list = pool.filter(s => (!material || s.material === material) &&
+    words.every(w => [s.brand, s.material, s.colorName, s.location, s.notes].join(' ').toLowerCase().includes(w))).sort(SORT[$('sort').value]);
+  $('grid').innerHTML = list.map(card).join('');
+  $('controls').hidden = !all.length;
+  $('empty').hidden = list.length > 0;
+  $('empty').innerHTML = list.length ? '' : all.length
+    ? '<h2>Keine passende Spule</h2><p>Zu dieser Suche und diesen Filtern gibt es nichts im Lager.</p><div class="actions"><button class="btn" data-reset>Filter zurücksetzen</button></div>'
+    : '<h2>Noch keine Spulen im Lager</h2><p>Lege deine erste Spule an oder sieh dir die Verwaltung mit Beispieldaten an.</p><div class="actions"><button class="btn" data-demo>Beispieldaten laden</button><button class="btn primary" data-new>Spule anlegen</button></div>';
+  renderLog();
+
+  const opts = (id, vals) => $(id).innerHTML = [...new Set(vals)].filter(Boolean).sort(cmp).map(v => `<option value="${esc(v)}">`).join('');
+  opts('brands', all.map(s => s.brand)); opts('locations', all.map(s => s.location));
+  opts('materials', [...Object.keys(MATERIALS), ...all.map(s => s.material)]);
+}
+function renderLog() {
+  if (!db.log.length) {
+    $('viewLog').innerHTML = '<div class="empty"><h2>Noch kein Verbrauch gebucht</h2><p>Buche nach einem Druck den Verbrauch an der passenden Spule. Hier siehst du dann Menge und Materialkosten.</p></div>';
+    return;
+  }
+  const month = db.log.filter(l => l.date.startsWith(today().slice(0, 7)));
+  const total = l => `<b>${weight(l.reduce((n, x) => n + x.grams, 0))}</b> für <b>${euro(l.reduce((n, x) => n + (x.cost ?? 0), 0))}</b>`;
+  $('viewLog').innerHTML = `<p>Diesen Monat ${total(month)}, insgesamt ${total(db.log)}.</p><div class="tablewrap"><table>
+    <thead><tr><th>Datum</th><th>Druckteil</th><th>Filament</th><th class="num">Menge</th><th class="num">Kosten</th><th></th></tr></thead><tbody>${
+    [...db.log].reverse().sort((a, b) => b.date.localeCompare(a.date)).map(l => `<tr><td class="num" style="text-align:left">${day(l.date)}</td><td>${esc(l.title) || '<span class="sub">ohne Angabe</span>'}</td>
+      <td><span class="dot" style="background:${l.color}"></span>${esc(l.name)}</td><td class="num">${gram(l.grams)}</td><td class="num">${l.cost != null ? euro(l.cost) : 'kein Preis'}</td>
+      <td class="num"><button class="btn text danger" data-storno="${esc(l.id)}" aria-label="Buchung stornieren: ${esc(l.title || l.name)}">Stornieren</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function showTab(log) {
+  $('viewSpools').hidden = log; $('viewLog').hidden = !log;
+  $('tabSpools').setAttribute('aria-selected', !log); $('tabLog').setAttribute('aria-selected', log);
+}
+
+/* ---------- Spule anlegen und bearbeiten ---------- */
+const FS = $('formSpool'), FU = $('formUse');
+let restTouched = false, tempTouched = false;
+function openSpool(s, copy) {
+  editing = s && !copy ? s.id : null;
+  FS.reset();
+  const v = s || { color: '#1f6fb2', net: 1000, rest: 1000, min: 200, diameter: 1.75, bought: today() };
+  for (const k of [...NUMS, ...TEXTS, 'color']) FS.elements[k].value = v[k] ?? '';
+  if (copy) { FS.elements.rest.value = s.net; FS.elements.bought.value = today(); FS.elements.dried.value = ''; }
+  $('spoolTitle').textContent = editing ? 'Spule bearbeiten' : 'Spule anlegen';
+  $('editOnly').hidden = !editing;
+  restTouched = !!editing; tempTouched = !!s;
+  FS.elements.rest.setCustomValidity('');
+  if (!$('dlgSpool').open) $('dlgSpool').showModal();
+  FS.elements.brand.focus();
+}
+FS.addEventListener('input', e => {
+  const f = FS.elements, n = e.target.name;
+  if (n === 'rest') restTouched = true;
+  if (n === 'nozzle' || n === 'bed') tempTouched = true;
+  if (n === 'net' && !restTouched) f.rest.value = f.net.value;
+  if (n === 'material' && !tempTouched) {
+    const m = MATERIALS[f.material.value.trim().toUpperCase()];
+    f.nozzle.value = m ? m[1] : ''; f.bed.value = m ? m[2] : '';
+  }
+  f.rest.setCustomValidity(Number(f.rest.value) > Number(f.net.value) ? 'Der Rest kann nicht größer sein als die Füllmenge.' : '');
+});
+FS.addEventListener('submit', e => {
+  e.preventDefault();
+  const old = db.spools.find(s => s.id === editing);
+  const s = cleanSpool({ ...Object.fromEntries(new FormData(FS)), id: old?.id, created: old?.created });
+  const known = [...Object.keys(MATERIALS), ...db.spools.map(x => x.material)].find(m => m.toLowerCase() === s.material.toLowerCase());
+  if (known) s.material = known; // „pla“ und „PLA“ nicht getrennt führen
+  $('dlgSpool').close();
+  change(old ? 'Spule gespeichert' : 'Spule angelegt', () => {
+    if (old) db.spools[db.spools.indexOf(old)] = s; else db.spools.push(s);
+  });
+});
+$('btnDelete').onclick = () => {
+  $('dlgSpool').close();
+  change('Spule gelöscht', () => db.spools = db.spools.filter(s => s.id !== editing));
+};
+$('btnCopy').onclick = () => openSpool(db.spools.find(s => s.id === editing), true);
+
+/* ---------- Verbrauch ---------- */
+function openUse(id) {
+  using = db.spools.find(s => s.id === id);
+  if (!using) return;
+  FU.reset();
+  FU.elements.date.value = today();
+  $('useSub').textContent = `${label(using)}, Rest ${gram(using.rest)}`;
+  updateUse();
+  $('dlgUse').showModal();
+  FU.elements.amount.focus();
+}
+function usedGrams() {
+  const raw = FU.elements.amount.value, v = Number(raw), mode = FU.elements.mode.value;
+  if (raw === '') return null;
+  return round(mode === 'g' ? v : mode === 'm' ? v * gramPerMeter(using) : using.rest - (v - (using.tare ?? 0)));
+}
+function updateUse() {
+  const mode = FU.elements.mode.value, g = usedGrams(), a = FU.elements.amount;
+  $('amountLabel').textContent = { g: 'Verbrauch (g)', m: 'Verbrauch (m)', w: 'Spule auf der Waage (g)' }[mode];
+  let text = '', bad = '';
+  if (g == null) text = mode === 'w' ? (using.tare != null ? `Das Leergewicht von ${gram(using.tare)} wird abgezogen.` : 'Für diese Spule ist kein Leergewicht eingetragen. Trage es unter „Bearbeiten“ ein, damit das Ergebnis stimmt.') : '';
+  else if (g <= 0) {
+    bad = mode === 'w' ? `Laut Waage wurde nichts verbraucht. Ist der Bestand falsch, ändere ihn unter „Bearbeiten“.` : 'Gib eine Menge über 0 ein.';
+    text = bad;
+  } else {
+    const c = costOf(using, g);
+    text = `${gram(g)} verbraucht${c != null ? `, Materialkosten ${euro(c)}` : ''}. ` + (g > using.rest ? `Das sind ${gram(g - using.rest)} mehr als im Bestand, die Spule wird auf 0 g gesetzt.` : `Danach bleiben ${gram(using.rest - g)}.`);
+    if (mode === 'w' && using.tare == null) text += ' Ohne eingetragenes Leergewicht ist die Spule selbst mitgewogen.';
+  }
+  a.setCustomValidity(bad);
+  $('preview').textContent = text;
+}
+FU.addEventListener('input', updateUse);
+FU.addEventListener('submit', e => {
+  e.preventDefault();
+  const grams = usedGrams(), f = FU.elements;
+  const s = db.spools.find(x => x.id === using.id);
+  $('dlgUse').close();
+  if (!s) return toast('Diese Spule gibt es nicht mehr.');
+  change(`${gram(grams)} gebucht`, () => {
+    const taken = Math.min(grams, s.rest);
+    s.rest = round(s.rest - taken);
+    db.log.push({ id: uid(), spoolId: s.id, name: label(s), color: s.color, date: f.date.value, title: f.title.value.trim(), grams, taken, cost: costOf(s, grams) });
+  });
+});
+function storno(id) {
+  const l = db.log.find(x => x.id === id), s = db.spools.find(x => x.id === l.spoolId);
+  change(s ? `Storniert, ${gram(l.taken)} zurück auf der Spule` : 'Buchung storniert', () => {
+    db.log = db.log.filter(x => x !== l);
+    if (s) s.rest = Math.min(s.net, round(s.rest + l.taken));
+  });
+}
+
+/* ---------- Sicherung ---------- */
+function download(name, type, text) {
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([text], { type }));
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('btnExport').onclick = () => download(`filamentlager-${today()}.json`, 'application/json', JSON.stringify(db, null, 2));
+$('btnCsv').onclick = () => {
+  const cols = [['Hersteller', 'brand'], ['Material', 'material'], ['Farbe', 'colorName'], ['Farbton', 'color'], ['Durchmesser mm', 'diameter'], ['Füllmenge g', 'net'], ['Rest g', 'rest'], ['Leergewicht g', 'tare'],
+    ['Preis EUR', 'price'], ['Düse °C', 'nozzle'], ['Bett °C', 'bed'], ['Lagerort', 'location'], ['Gekauft', 'bought'], ['Getrocknet', 'dried'], ['Notizen', 'notes']];
+  // Texte mit =,+,-,@ am Anfang würde Excel als Formel ausführen
+  const cell = v => typeof v === 'number' ? String(v).replace('.', ',') : `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
+  const lines = [cols.map(c => cell(c[0])), ...db.spools.map(s => cols.map(c => cell(s[c[1]])))];
+  download(`filamentlager-${today()}.csv`, 'text/csv;charset=utf-8', '\uFEFF' + lines.map(l => l.join(';')).join('\r\n'));
+};
+$('btnImport').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  $('dlgData').close();
+  try { pending = parse(await file.text()); }
+  catch { return toast('Diese Datei ist keine Sicherung aus dem Filamentlager.'); }
+  if (!db.spools.length && !db.log.length) return applyImport(false);
+  $('importText').textContent = `Die Datei enthält ${count(pending.spools.length, 'Spule', 'Spulen')} und ${count(pending.log.length, 'Buchung', 'Buchungen')}. Beim Zusammenführen bleiben deine jetzigen Spulen erhalten, bei gleichen Spulen gilt der Stand aus der Datei.`;
+  $('dlgImport').showModal();
+};
+function applyImport(merge) {
+  $('dlgImport').close();
+  const join = (a, b) => [...new Map([...a, ...b].map(x => [x.id, x])).values()];
+  change('Sicherung eingespielt', () => db = merge ? { spools: join(db.spools, pending.spools), log: join(db.log, pending.log) } : pending);
+}
+$('btnMerge').onclick = () => applyImport(true);
+$('btnReplace').onclick = () => applyImport(false);
+
+function demo() {
+  const rows = [
+    ['Prusament', 'PLA', 'Galaxy Black', '#2a2a30', 1000, 640, 193, 29.99, 'Regal A1'], ['Bambu Lab', 'PLA', 'Jadeweiß', '#f3f3ee', 1000, 120, 250, 22.99, 'Regal A1'],
+    ['eSun', 'PLA+', 'Feuerrot', '#c92a1e', 1000, 880, 224, 19.99, 'Regal A2'], ['Extrudr', 'PETG', 'Signalorange', '#ee7219', 1100, 410, 240, 27.5, 'Trockenbox 1'],
+    ['Polymaker', 'ASA', 'Dunkelgrün', '#1f5b3a', 1000, 1000, 140, 31.9, 'Regal B1'], ['Sainsmart', 'TPU', 'Himmelblau', '#4ba3dc', 800, 265, 230, 28.9, 'Trockenbox 1']];
+  change('Beispieldaten geladen', () => db.spools = rows.map(([brand, material, colorName, color, net, rest, tare, price, location], i) =>
+    cleanSpool({ brand, material, colorName, color, net, rest, tare, price, location, min: 200, nozzle: MATERIALS[material][1], bed: MATERIALS[material][2], bought: today(), created: Date.now() + i })));
+}
+
+/* ---------- Bedienung ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if ('close' in d) b.closest('dialog').close();
+  else if (d.use) openUse(d.use);
+  else if (d.edit) openSpool(db.spools.find(s => s.id === d.edit));
+  else if (d.storno) storno(d.storno);
+  else if ('mat' in d) { material = d.mat; render(); [...$('chips').children].find(c => c.dataset.mat === material)?.focus(); }
+  else if ('new' in d) openSpool();
+  else if ('demo' in d) demo();
+  else if ('reset' in d) { material = ''; $('q').value = ''; $('status').value = 'all'; render(); }
+});
+$('btnNew').onclick = () => openSpool();
+$('btnData').onclick = () => $('dlgData').showModal();
+$('tabSpools').onclick = () => showTab(false);
+$('tabLog').onclick = () => showTab(true);
+document.querySelector('nav').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const log = $('viewLog').hidden; showTab(log); $(log ? 'tabLog' : 'tabSpools').focus();
+});
+for (const id of ['q', 'status', 'sort']) $(id).addEventListener('input', render);
+window.addEventListener('storage', e => { if (e.key === KEY) { $('toast').hidden = true; load(); render(); } }); // zweiter Tab
+
+load(); render();
+</script>
+</body>
+</html>

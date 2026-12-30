@@ -2,48 +2,26 @@
 
 Guidance for AI assistants (Claude Code and others) working in this repository.
 
-> **Status: scaffold.** As of 2026-07-24 this repository is empty — no source
-> code, build config, or commit history exists yet. The sections below marked
-> _TODO_ are placeholders. Fill them in (or ask Claude to) once real code lands,
-> so this file describes the actual project rather than a template.
-
 ## Project overview
 
-- **Name:** Mein-Projekt
-- **Purpose:** _TODO — one or two sentences on what this project does and who it is for._
-- **Language / stack:** _TODO — e.g. Python, TypeScript/Node, Go. Not yet chosen._
-- **Entry point(s):** _TODO — the main file(s) or command that runs the app._
+- **Name:** Mein-Projekt (app title: "Filamentlager")
+- **Purpose:** Manage 3D-printing filament spools: stock, consumption, cost.
+- **Language / stack:** One self-contained HTML file with plain CSS and
+  JavaScript. No dependencies, no build step, no server. The UI is in German.
+- **Entry point:** `index.html`; open it directly in a browser.
 
 ## Repository structure
 
-_TODO — describe the top-level layout once files exist. For example:_
-
 ```
 .
-├── src/            # application source
-├── tests/          # test suite
-├── docs/           # documentation
-└── ...
+├── index.html      # the whole app (markup, styles, script)
+└── CLAUDE.md
 ```
 
 ## Development workflow
 
-### Setup
-
-_TODO — how to install dependencies and prepare a dev environment (e.g.
-`npm install`, `pip install -e .`, `make setup`)._
-
-### Common commands
-
-_TODO — fill these in as the tooling is chosen:_
-
-- **Install:** _e.g. `npm install`_
-- **Run / dev server:** _e.g. `npm run dev`_
-- **Build:** _e.g. `npm run build`_
-- **Test:** _e.g. `npm test`_
-- **Lint / format:** _e.g. `npm run lint`, `npm run format`_
-
-Once these exist, prefer running the project's own scripts over ad-hoc commands.
+No install, build, lint or committed test suite. Verify changes by driving
+`index.html` in a browser (e.g. with Playwright).
 
 ## Git & branch conventions
 
@@ -60,12 +38,12 @@ These conventions are already in effect for this repository:
 
 ## Coding conventions
 
-_TODO — record project-specific conventions as they are established, e.g.:_
-
-- Formatting / style rules and the tool that enforces them.
-- Naming conventions for files, functions, and variables.
-- How and when to write tests; the minimum coverage expectation.
-- Error-handling and logging patterns.
+- Data lives in `localStorage` under `filamentlager.v1` as `{ spools, log }`.
+  Stored and imported data goes through `cleanSpool` / `cleanLog`; a new field
+  must be added there. Keep old backups importable.
+- Mutate data through `change(message, fn)`, which saves, renders and offers undo.
+- Escape all user text with `esc()` before putting it into HTML.
+- Keep the app usable offline: no CDN scripts, fonts or other remote assets.
 
 New code should read like the surrounding code — match its style, naming, and
 structure rather than introducing a new one.
