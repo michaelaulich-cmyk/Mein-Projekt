@@ -134,7 +134,7 @@ input[type=color] { padding: 3px; }
     <section id="viewSpools" role="tabpanel" aria-labelledby="tabSpools">
       <div id="controls">
         <div class="tools">
-          <input type="search" id="q" placeholder="Farbe, Hersteller, Lagerort suchen" aria-label="Spulen durchsuchen">
+          <input type="search" id="q" placeholder="Farbe, Hersteller, Artikelnr., Lieferant suchen" aria-label="Spulen durchsuchen">
           <select id="status" aria-label="Nach Bestand filtern">
             <option value="active">Alle mit Bestand</option>
             <option value="low">Nur knappe</option>
@@ -166,6 +166,8 @@ input[type=color] { padding: 3px; }
       <label class="w3">Material <input name="material" required list="materials" autocomplete="off"></label>
       <label class="w3">Farbname <input name="colorName" required autocomplete="off"></label>
       <label class="w3">Farbton <input name="color" type="color"></label>
+      <label class="w3">Hersteller-Artikelnr. <input name="articleNo" autocomplete="off"></label>
+      <label class="w3">Lieferant <input name="supplier" list="suppliers" autocomplete="off"></label>
       <h3>Gewicht und Preis</h3>
       <label>Füllmenge neu (g) <input name="net" type="number" min="1" step="any" required></label>
       <label>Aktueller Rest (g) <input name="rest" type="number" min="0" step="any" required></label>
@@ -190,7 +192,7 @@ input[type=color] { padding: 3px; }
       <button class="btn primary">Speichern</button>
     </div>
   </form>
-  <datalist id="brands"></datalist><datalist id="materials"></datalist><datalist id="locations"></datalist>
+  <datalist id="brands"></datalist><datalist id="materials"></datalist><datalist id="locations"></datalist><datalist id="suppliers"></datalist>
 </dialog>
 
 <dialog id="dlgUse" class="small" aria-labelledby="useTitle">
@@ -249,7 +251,7 @@ const MATERIALS = {
   'PC': [1.20, 270, 110], 'PVA': [1.23, 200, 55], 'HIPS': [1.04, 235, 95]
 };
 const NUMS = ['net', 'rest', 'tare', 'price', 'min', 'diameter', 'nozzle', 'bed'];
-const TEXTS = ['brand', 'material', 'colorName', 'location', 'notes', 'bought', 'dried'];
+const TEXTS = ['brand', 'material', 'colorName', 'articleNo', 'supplier', 'location', 'notes', 'bought', 'dried'];
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -343,7 +345,7 @@ function spoolSvg(s) {
 function card(s) {
   const rows = [
     ['Temperatur', [s.nozzle != null && `Düse ${s.nozzle} °C`, s.bed != null && `Bett ${s.bed} °C`].filter(Boolean).join(', ')],
-    ['Lagerort', s.location], ['Restwert', s.price != null ? euro(costOf(s, s.rest)) : ''],
+    ['Artikelnr.', s.articleNo], ['Lieferant', s.supplier], ['Lagerort', s.location], ['Restwert', s.price != null ? euro(costOf(s, s.rest)) : ''],
     ['Getrocknet', day(s.dried)], ['Notiz', s.notes]
   ].filter(r => r[1]);
   return `<article class="card"><div class="top">${spoolSvg(s)}<div>
@@ -377,7 +379,7 @@ function render() {
     .map(([m, g]) => `<button class="chip" data-mat="${esc(m)}" aria-pressed="${m === material}">${esc(m || 'Alle')}<span>${weight(g)}</span></button>`).join('') : '';
 
   const list = pool.filter(s => (!material || s.material === material) &&
-    words.every(w => [s.brand, s.material, s.colorName, s.location, s.notes].join(' ').toLowerCase().includes(w))).sort(SORT[$('sort').value]);
+    words.every(w => [s.brand, s.material, s.colorName, s.articleNo, s.supplier, s.location, s.notes].join(' ').toLowerCase().includes(w))).sort(SORT[$('sort').value]);
   $('grid').innerHTML = list.map(card).join('');
   $('controls').hidden = !all.length;
   $('empty').hidden = list.length > 0;
@@ -387,7 +389,7 @@ function render() {
   renderLog();
 
   const opts = (id, vals) => $(id).innerHTML = [...new Set(vals)].filter(Boolean).sort(cmp).map(v => `<option value="${esc(v)}">`).join('');
-  opts('brands', all.map(s => s.brand)); opts('locations', all.map(s => s.location));
+  opts('brands', all.map(s => s.brand)); opts('locations', all.map(s => s.location)); opts('suppliers', all.map(s => s.supplier));
   opts('materials', [...Object.keys(MATERIALS), ...all.map(s => s.material)]);
 }
 function renderLog() {
@@ -513,7 +515,7 @@ function download(name, type, text) {
 }
 $('btnExport').onclick = () => download(`filamentlager-${today()}.json`, 'application/json', JSON.stringify(db, null, 2));
 $('btnCsv').onclick = () => {
-  const cols = [['Hersteller', 'brand'], ['Material', 'material'], ['Farbe', 'colorName'], ['Farbton', 'color'], ['Durchmesser mm', 'diameter'], ['Füllmenge g', 'net'], ['Rest g', 'rest'], ['Leergewicht g', 'tare'],
+  const cols = [['Hersteller', 'brand'], ['Material', 'material'], ['Farbe', 'colorName'], ['Farbton', 'color'], ['Hersteller-Artikelnr.', 'articleNo'], ['Lieferant', 'supplier'], ['Durchmesser mm', 'diameter'], ['Füllmenge g', 'net'], ['Rest g', 'rest'], ['Leergewicht g', 'tare'],
     ['Preis EUR', 'price'], ['Düse °C', 'nozzle'], ['Bett °C', 'bed'], ['Lagerort', 'location'], ['Gekauft', 'bought'], ['Getrocknet', 'dried'], ['Notizen', 'notes']];
   // Texte mit =,+,-,@ am Anfang würde Excel als Formel ausführen
   const cell = v => typeof v === 'number' ? String(v).replace('.', ',') : `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
