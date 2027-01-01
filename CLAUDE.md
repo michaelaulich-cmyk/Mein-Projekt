@@ -16,7 +16,7 @@ Guidance for AI assistants (Claude Code and others) working in this repository.
 
 ```
 .
-└── hebebuehne/     # print files (3MF for Bambu P2S, STL) for a spring-driven desktop scissor lift
+└── hebebuehne/     # print files (3MF for Bambu P2S, STL) for a fully printed desktop scissor lift with a printed spiral spring
 ```
 
 The files in `hebebuehne/` are exports. The editable model, build steps and
