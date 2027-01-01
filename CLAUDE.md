@@ -2,10 +2,8 @@
 
 Guidance for AI assistants (Claude Code and others) working in this repository.
 
-> **Status: scaffold.** As of 2026-07-24 this repository is empty — no source
-> code, build config, or commit history exists yet. The sections below marked
-> _TODO_ are placeholders. Fill them in (or ask Claude to) once real code lands,
-> so this file describes the actual project rather than a template.
+> **Status:** the repository holds 3D print files only; there is no source code
+> or build tooling yet. Sections marked _TODO_ are placeholders.
 
 ## Project overview
 
@@ -16,15 +14,13 @@ Guidance for AI assistants (Claude Code and others) working in this repository.
 
 ## Repository structure
 
-_TODO — describe the top-level layout once files exist. For example:_
-
 ```
 .
-├── src/            # application source
-├── tests/          # test suite
-├── docs/           # documentation
-└── ...
+└── hebebuehne/     # print files (3MF for Bambu P2S, STL) for a spring-driven desktop scissor lift
 ```
+
+The files in `hebebuehne/` are exports. The editable model, build steps and
+shopping list live in the 3D Builds design, not in this repository.
 
 ## Development workflow
 
